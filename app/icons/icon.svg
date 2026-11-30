@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bank" gradientUnits="userSpaceOnUse" cx="210" cy="170" r="290">
+      <stop offset="0" stop-color="#ff7a5a"/>
+      <stop offset="0.6" stop-color="#ff451a"/>
+      <stop offset="1" stop-color="#cc3715"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="#0b1228"/>
+  <circle cx="462" cy="482" r="210" fill="#152550"/>
+  <circle cx="40" cy="40" r="96" fill="#f7ad00"/>
+  <g fill="url(#bank)">
+    <path d="M256 110 L392 182 V204 H120 V182 Z"/>
+    <rect x="144" y="222" width="36" height="128" rx="6"/>
+    <rect x="207" y="222" width="36" height="128" rx="6"/>
+    <rect x="269" y="222" width="36" height="128" rx="6"/>
+    <rect x="332" y="222" width="36" height="128" rx="6"/>
+    <rect x="120" y="366" width="272" height="34" rx="8"/>
+  </g>
+  <circle cx="256" cy="166" r="14" fill="#f9f8f5"/>
+</svg>
