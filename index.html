@@ -18,8 +18,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=13">
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=14">
   <script src="app.js?v=8"></script>
 </head>
 <body data-home>
@@ -36,6 +36,16 @@
         <a href="mutui.html">Mutui</a>
         <a href="index.html#assistenza">Assistenza</a>
       </nav>
+      <details class="nav-menu">
+        <summary>Menu</summary>
+        <nav>
+          <a href="conti.html">Conti</a>
+          <a href="carte.html">Carte</a>
+          <a href="prestiti.html">Prestiti</a>
+          <a href="mutui.html">Mutui</a>
+          <a href="index.html#assistenza">Assistenza</a>
+        </nav>
+      </details>
       <div class="account" data-logged-out>
         <button class="btn btn-ghost btn-small" data-open-login>Area clienti</button>
       </div>
@@ -43,7 +53,7 @@
         <span class="greeting">Ciao, <strong data-customer-first-name></strong></span>
         <button class="link link-plain" data-logout>Esci</button>
       </div>
-      <button class="btn btn-primary btn-small" data-open-chat>Parla con noi</button>
+      <button class="btn btn-primary btn-small" data-open-chat><span class="talk-dot" aria-hidden="true"></span>Parla con noi</button>
     </div>
   </header>
 
@@ -68,12 +78,11 @@
     <section class="hero">
       <div class="container hero-inner">
         <div class="hero-text">
-          <p class="eyebrow">La tua banca, ovunque</p>
-          <h1>Una banca che ti ascolta, <span class="accent">quando ti serve</span>.</h1>
-          <p class="lead">Conto, carte, prestiti e mutui in un'unica relazione. Fai tutto online e, quando vuoi parlare con qualcuno, ti rispondiamo subito senza farti ripetere nulla.</p>
+          <h1>Una banca che ti ascolta, quando ti serve</h1>
+          <p class="lead">Conto, carte, prestiti e mutui in un'unica relazione. Fai tutto online e, quando vuoi parlare con qualcuno, ti risponde subito chi conosce già la tua richiesta.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#prodotti">Scopri i prodotti</a>
-            <button class="btn btn-ghost" data-open-chat>Parla con noi</button>
+            <button class="btn btn-ghost" data-open-chat><span class="talk-dot" aria-hidden="true"></span>Parla con noi</button>
           </div>
         </div>
         <div class="hero-visual" aria-hidden="true">
@@ -110,12 +119,12 @@
             </div>
           </div>
           <div class="float float-pay">
-            <span class="float-icon">✓</span>
+            <span class="float-icon"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
             <span><strong>Pagamento con carta</strong>Esselunga · 42,30 €</span>
           </div>
           <div class="float float-chat">
             <span class="float-avatar"></span>
-            <span><strong>Assistente Genesys Banca</strong>Ciao Marco 👋 vuoi aumentare il limite della carta per questo mese?</span>
+            <span><strong>Assistente Genesys Banca</strong>Ciao Marco, vuoi aumentare il limite della carta per questo mese?</span>
           </div>
         </div>
       </div>
@@ -124,7 +133,7 @@
     <section id="prodotti" class="section">
       <div class="container">
         <p class="eyebrow">I nostri prodotti</p>
-        <h2>Tutto quello che ti serve, in un'unica banca</h2>
+        <h2>Conti, carte, prestiti e mutui</h2>
         <div class="cards cards-4">
           <article class="card card-clickable" id="conti">
             <div class="icon icon-blue">
@@ -202,7 +211,7 @@
       <div class="container assist">
         <div>
           <p class="eyebrow">Assistenza</p>
-          <h2>Siamo qui per te, sempre</h2>
+          <h2>In chat a qualsiasi ora, con un consulente quando serve</h2>
           <p class="lead">L'assistente virtuale risponde subito e, quando serve, ti mette in contatto con un consulente senza farti ripetere nulla.</p>
           <p class="muted">Genesys Banca non ti chiederà mai PIN, password o codici OTP, né di spostare denaro su un "conto sicuro".</p>
         </div>

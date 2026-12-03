@@ -18,8 +18,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=13">
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=14">
   <script src="app.js?v=8"></script>
 </head>
 <body>
@@ -36,6 +36,16 @@
         <a href="mutui.html">Mutui</a>
         <a href="index.html#assistenza">Assistenza</a>
       </nav>
+      <details class="nav-menu">
+        <summary>Menu</summary>
+        <nav>
+          <a href="conti.html">Conti</a>
+          <a href="carte.html">Carte</a>
+          <a href="prestiti.html" class="active">Prestiti</a>
+          <a href="mutui.html">Mutui</a>
+          <a href="index.html#assistenza">Assistenza</a>
+        </nav>
+      </details>
       <div class="account" data-logged-out>
         <button class="btn btn-ghost btn-small" data-open-login>Area clienti</button>
       </div>
@@ -43,7 +53,7 @@
         <span class="greeting">Ciao, <strong data-customer-first-name></strong></span>
         <button class="link link-plain" data-logout>Esci</button>
       </div>
-      <button class="btn btn-primary btn-small" data-open-chat>Parla con noi</button>
+      <button class="btn btn-primary btn-small" data-open-chat><span class="talk-dot" aria-hidden="true"></span>Parla con noi</button>
     </div>
   </header>
 
