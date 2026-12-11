@@ -270,11 +270,25 @@
         .catch(function (error) { showError(error.message); });
     }
 
-    function renderInbox() {
-      if (!('caches' in window)) return;
-      caches.open('genesys-banca-inbox')
+    function localInbox() {
+      if (!('caches' in window)) return Promise.resolve([]);
+      return caches.open('genesys-banca-inbox')
         .then(function (cache) { return cache.match('inbox.json'); })
-        .then(function (response) { return response ? response.json() : []; })
+        .then(function (response) { return response ? response.json() : []; });
+    }
+
+    function loadInbox() {
+      return fetch(PUSH_API + '/inbox?customerId=' + encodeURIComponent(DEMO_CUSTOMER.id), { cache: 'no-store' })
+        .then(function (response) {
+          if (!response.ok) throw new Error(response.statusText);
+          return response.json();
+        })
+        .then(function (data) { return data.messages; })
+        .catch(localInbox);
+    }
+
+    function renderInbox() {
+      loadInbox()
         .then(function (inbox) {
           var list = document.querySelector('[data-inbox]');
           list.innerHTML = '';
@@ -315,6 +329,8 @@
       });
     }
     document.addEventListener('visibilitychange', function () { if (!document.hidden) renderInbox(); });
+    // iPhone does not always wake the open app when a push arrives.
+    setInterval(function () { if (!document.hidden && localStorage.getItem(SESSION_KEY)) renderInbox(); }, 10000);
 
     if (localStorage.getItem(SESSION_KEY)) openHome();
     else showView('login');
