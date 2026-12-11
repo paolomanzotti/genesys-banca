@@ -27,8 +27,8 @@
   --online: #2fa36b;
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --serif: "Newsreader", Georgia, serif;
-  --sans: "Figtree", -apple-system, system-ui, "Segoe UI", Arial, sans-serif;
+  --display: "Inter Tight", "Inter", -apple-system, system-ui, sans-serif;
+  --sans: "Inter", -apple-system, system-ui, "Segoe UI", Arial, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -44,9 +44,9 @@ body {
 }
 
 h1, h2, h3 { margin: 0 0 16px; font-weight: 500; }
-h1 { font-family: var(--serif); font-size: clamp(2.5rem, 5vw, 4.25rem); line-height: 1.04; letter-spacing: -0.025em; }
-h2 { font-family: var(--serif); font-size: clamp(2rem, 3.2vw, 2.75rem); line-height: 1.1; letter-spacing: -0.015em; }
-h3 { font-size: 1.25rem; line-height: 1.3; font-weight: 600; }
+h1 { font-family: var(--display); font-size: clamp(2.5rem, 5vw, 4.25rem); font-weight: 700; line-height: 1.02; letter-spacing: -0.04em; }
+h2 { font-family: var(--display); font-size: clamp(2rem, 3.2vw, 2.75rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.035em; }
+h3 { font-family: var(--display); font-size: 1.25rem; line-height: 1.3; font-weight: 600; letter-spacing: -0.015em; }
 p { margin: 0 0 16px; }
 
 .container { width: min(1200px, 100% - 48px); margin: 0 auto; }
@@ -241,7 +241,7 @@ p { margin: 0 0 16px; }
 .feature h2 { max-width: 16ch; }
 .feature-stats { list-style: none; padding: 0; margin: 0; display: grid; border-top: 1px solid var(--night-line); }
 .feature-stats li { padding: 20px 0; display: flex; align-items: baseline; gap: 20px; border-bottom: 1px solid var(--night-line); }
-.feature-stats strong { font-family: var(--serif); font-size: 2.5rem; font-weight: 500; line-height: 1; color: var(--night-ink); min-width: 132px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.feature-stats strong { font-family: var(--display); font-size: 2.5rem; font-weight: 500; line-height: 1; color: var(--night-ink); min-width: 132px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 .feature-stats li:first-child strong { color: var(--orange); }
 .feature-stats span { color: var(--night-ink-2); }
 
@@ -250,14 +250,14 @@ p { margin: 0 0 16px; }
 .type-card .link { margin-top: auto; align-self: flex-start; }
 .type-card h3 { margin-bottom: 8px; }
 .type-rate { color: var(--ink-2) !important; font-size: 1rem; }
-.type-rate strong { color: var(--ink); font-family: var(--serif); font-size: 1.75rem; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.type-rate strong { color: var(--ink); font-family: var(--display); font-size: 1.75rem; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
 .type-selected { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .tag + h3 { margin-top: 0; }
 .section-head { margin-bottom: 40px; }
 
 .steps { list-style: none; padding: 0; margin: 48px 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: step; }
 .steps li { background: var(--night-card); border: 1px solid var(--night-line); border-radius: 16px; padding: 28px; }
-.step-number { display: block; font-family: var(--serif); font-size: 1.5rem; line-height: 1; color: var(--night-ink-3); margin-bottom: 20px; font-variant-numeric: tabular-nums; }
+.step-number { display: block; font-family: var(--display); font-size: 1.5rem; line-height: 1; color: var(--night-ink-3); margin-bottom: 20px; font-variant-numeric: tabular-nums; }
 
 .assist { display: grid; grid-template-columns: 1.2fr 1fr; gap: 64px; align-items: center; }
 .assist h2 { max-width: 18ch; }
@@ -298,7 +298,7 @@ p { margin: 0 0 16px; }
 /* Moment: the result reads like the first line of a mortgage offer. */
 .result { position: sticky; top: 88px; background: var(--night); color: var(--night-ink); border-color: transparent; }
 .result .eyebrow { color: var(--night-ink-3); }
-.result-rate { font-family: var(--serif); font-size: clamp(3rem, 5vw, 4rem); font-weight: 500; line-height: 1; margin: 8px 0; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--orange); }
+.result-rate { font-family: var(--display); font-size: clamp(3rem, 5vw, 4rem); font-weight: 500; line-height: 1; margin: 8px 0; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--orange); }
 .result-rate small { font-family: var(--sans); font-size: 1rem; font-weight: 400; color: var(--night-ink-2); letter-spacing: 0; }
 .result-list { list-style: none; padding: 0; margin: 24px 0; display: grid; }
 .result-list li { display: flex; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--night-line); padding: 12px 0; }
