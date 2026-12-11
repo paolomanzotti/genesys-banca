@@ -361,3 +361,38 @@ p { margin: 0 0 16px; }
 @media (max-width: 480px) {
   .greeting { display: none; }
 }
+
+/* Motion. Everything starts visible: app.js adds .motion to <html> only when motion is allowed. */
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: translateY(12px) scale(0.92); } to { opacity: 1; transform: none; } }
+@keyframes drift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes move-in { from { opacity: 0; transform: translateY(-10px); max-height: 0; } to { opacity: 1; transform: none; max-height: 48px; } }
+@keyframes move-out { to { opacity: 0; transform: translateY(8px); max-height: 0; margin-top: -12px; } }
+
+.motion .hero h1 .word { display: inline-block; opacity: 0; animation: rise 640ms var(--ease) forwards; animation-delay: calc(var(--i) * 45ms); }
+.motion .hero .lead,
+.motion .hero .eyebrow,
+.motion .hero .hero-actions { opacity: 0; animation: rise 640ms var(--ease) 260ms forwards; }
+.motion .hero .hero-actions { animation-delay: 360ms; }
+.motion .hero .phone { opacity: 0; animation: rise 800ms var(--ease) 200ms forwards; }
+.motion .hero .float { opacity: 0; animation: pop 520ms var(--ease) forwards, drift 6s ease-in-out infinite; }
+.motion .hero .float-chat { animation-delay: 700ms, 1300ms; }
+.motion .hero .float-pay { animation-delay: 1000ms, 1600ms; }
+
+.motion [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity 600ms var(--ease), transform 600ms var(--ease); transition-delay: calc(var(--d, 0) * 80ms); }
+.motion [data-reveal].is-visible { opacity: 1; transform: none; }
+
+.motion .app-moves li.is-new { animation: move-in 520ms var(--ease); overflow: hidden; }
+.motion .app-moves li.is-leaving { animation: move-out 360ms var(--ease) forwards; overflow: hidden; }
+.float-text { transition: opacity 240ms var(--ease); }
+.float-text.is-swapping { opacity: 0; }
+
+@media (hover: hover) {
+  /* Cards only lift once their reveal is over, so the two transitions never fight. */
+  .cards > .card:not([data-reveal]) { transition: border-color 160ms var(--ease), background-color 160ms var(--ease), transform 240ms var(--ease), box-shadow 240ms var(--ease); }
+  .cards > .card:not([data-reveal]):hover { transform: translateY(-4px); box-shadow: 0 16px 32px rgba(19, 26, 48, 0.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

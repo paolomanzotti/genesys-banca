@@ -6,6 +6,10 @@ var GENESYS_CONFIG = {
 var DEMO_CUSTOMER = { id: '8e5fbca8-84d5-4561-927d-ead9b71d831c', firstName: 'Marco', lastName: 'Bianchi' };
 var CUSTOMER_KEY = 'genesys-banca-customer';
 
+// Set before the body renders: without this class every element stays visible and still.
+var MOTION = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+if (MOTION) document.documentElement.classList.add('motion');
+
 (function loadMessenger() {
   if (!GENESYS_CONFIG.deploymentId) {
     window.Genesys = function () {};
@@ -127,4 +131,176 @@ document.addEventListener('DOMContentLoaded', function () {
   document.querySelectorAll('[data-open-chat]').forEach(function (button) {
     button.addEventListener('click', openChat);
   });
+});
+
+/* Motion */
+
+// Italian format with thousands dots even on four digits ("3.482,15"), which Intl it-IT leaves ungrouped.
+function formatItalian(value, decimals) {
+  var parts = Math.abs(value).toFixed(decimals).split('.');
+  var integer = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return (value < 0 ? '−' : '') + integer + (decimals ? ',' + parts[1] : '');
+}
+
+function tween(from, to, duration, render) {
+  if (!MOTION || from === to) { render(to); return; }
+  var start = null;
+  function frame(now) {
+    if (start === null) start = now;
+    var t = Math.min((now - start) / duration, 1);
+    render(from + (to - from) * (1 - Math.pow(1 - t, 3)));
+    if (t < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+// Rolls an element to a new value; the previous value is kept on the element.
+function tweenNumber(el, to, format) {
+  var from = el.dataset.value === undefined ? 0 : Number(el.dataset.value);
+  el.dataset.value = to;
+  tween(from, to, 600, function (v) { el.textContent = format(v); });
+}
+
+// Counts the first number of an element's leading text up from zero, keeping what surrounds it.
+function countUp(el) {
+  var node = el.firstChild;
+  if (!node || node.nodeType !== 3) return;
+  var match = node.nodeValue.match(/\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?/);
+  if (!match) return;
+  var before = node.nodeValue.slice(0, match.index);
+  var after = node.nodeValue.slice(match.index + match[0].length);
+  var decimals = (match[0].split(',')[1] || '').length;
+  var target = Number(match[0].replace(/\./g, '').replace(',', '.'));
+  tween(0, target, 1100, function (v) { node.nodeValue = before + formatItalian(v, decimals) + after; });
+}
+
+function splitHeroTitle() {
+  document.querySelectorAll('.hero h1').forEach(function (title) {
+    var index = 0;
+    (function wrap(parent) {
+      Array.prototype.slice.call(parent.childNodes).forEach(function (node) {
+        if (node.nodeType === 1) { wrap(node); return; }
+        if (node.nodeType !== 3) return;
+        var fragment = document.createDocumentFragment();
+        node.nodeValue.split(/(\s+)/).forEach(function (piece) {
+          if (!piece) return;
+          if (/^\s+$/.test(piece)) { fragment.appendChild(document.createTextNode(piece)); return; }
+          var word = document.createElement('span');
+          word.className = 'word';
+          word.style.setProperty('--i', index++);
+          word.textContent = piece;
+          fragment.appendChild(word);
+        });
+        parent.replaceChild(fragment, node);
+      });
+    })(title);
+  });
+}
+
+var REVEAL_SELECTOR = '.section .eyebrow, .section h2, .section .lead, .section .card, .feature-stats li, ' +
+  '.assist-list li, .steps > li, .section .btn-primary';
+var COUNT_SELECTOR = '.feature-stats strong, .type-rate strong, .app-balance strong';
+
+function setUpReveal() {
+  var targets = Array.prototype.filter.call(document.querySelectorAll(REVEAL_SELECTOR), function (el) {
+    return !el.closest('.hero') && !el.closest('[data-login-modal]');
+  });
+  var counters = document.querySelectorAll(COUNT_SELECTOR);
+  if (!MOTION || !('IntersectionObserver' in window)) return;
+
+  targets.forEach(function (el) {
+    var siblings = Array.prototype.filter.call(el.parentNode.children, function (c) { return targets.indexOf(c) !== -1; });
+    var delay = Math.min(siblings.indexOf(el), 5);
+    el.setAttribute('data-reveal', '');
+    el.style.setProperty('--d', delay);
+  });
+  var revealer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      var el = entry.target;
+      revealer.unobserve(el);
+      el.classList.add('is-visible');
+      setTimeout(function () {
+        el.removeAttribute('data-reveal');
+        el.classList.remove('is-visible');
+        el.style.removeProperty('--d');
+      }, 700 + Number(el.style.getPropertyValue('--d') || 0) * 80);
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.15 });
+  targets.forEach(function (el) { revealer.observe(el); });
+
+  var counter = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      counter.unobserve(entry.target);
+      countUp(entry.target);
+    });
+  }, { threshold: 0.6 });
+  counters.forEach(function (el) { counter.observe(el); });
+}
+
+// The phone on the home page: a new movement every few seconds and the assistant bubble changing message.
+var PHONE_MOVES = [
+  { logo: 'B', kind: 'move-shop', name: 'Bar Brera', amount: -3.2 },
+  { logo: '€', kind: 'move-salary', name: 'Bonifico da Laura', amount: 50 },
+  { logo: 'A', kind: 'move-sub', name: 'Amazon', amount: -24.9 },
+  { logo: 'M', kind: 'move-shop', name: 'ATM Milano', amount: -2.2 },
+  { logo: 'S', kind: 'move-sub', name: 'Spotify', amount: -10.99 },
+];
+var PHONE_MESSAGES = [
+  'Ciao Marco, vuoi aumentare il limite della carta per questo mese?',
+  'Il tuo appuntamento in filiale è confermato: ti mando un promemoria il giorno prima.',
+  'Hai speso il 20% in meno al bar rispetto al mese scorso. Ottimo lavoro!',
+];
+
+function animatePhone() {
+  var list = document.querySelector('.app-moves');
+  var balanceEl = document.querySelector('.app-balance strong');
+  var payText = document.querySelector('.float-pay > span:last-child');
+  var chatText = document.querySelector('.float-chat > span:last-child');
+  if (!MOTION || !list || !balanceEl || !payText || !chatText) return;
+  payText.classList.add('float-text');
+  chatText.classList.add('float-text');
+
+  var balance = 3482.15;
+  var tick = 0;
+  function renderBalance(value) {
+    var text = formatItalian(value, 2).split(',');
+    balanceEl.innerHTML = text[0] + '<small>,' + text[1] + ' €</small>';
+  }
+  function swap(el, html) {
+    el.classList.add('is-swapping');
+    setTimeout(function () { el.innerHTML = html; el.classList.remove('is-swapping'); }, 240);
+  }
+  function step() {
+    if (document.hidden) return;
+    var move = PHONE_MOVES[tick % PHONE_MOVES.length];
+    var amount = (move.amount > 0 ? '+' : '') + formatItalian(move.amount, 2) + ' €';
+    var item = document.createElement('li');
+    item.className = 'is-new';
+    item.innerHTML = '<span class="move-logo ' + move.kind + '">' + move.logo + '</span><span>' + move.name +
+      '<small>Adesso</small></span><strong' + (move.amount > 0 ? ' class="move-in"' : '') + '>' + amount + '</strong>';
+    list.insertBefore(item, list.firstChild);
+    var last = list.lastElementChild;
+    last.classList.add('is-leaving');
+    setTimeout(function () { last.remove(); item.classList.remove('is-new'); }, 520);
+
+    var from = balance;
+    balance = Math.round((balance + move.amount) * 100) / 100;
+    tween(from, balance, 700, renderBalance);
+    swap(payText, move.amount > 0
+      ? '<strong>Bonifico ricevuto</strong>' + move.name.replace('Bonifico da ', '') + ' · ' + amount
+      : '<strong>Pagamento con carta</strong>' + move.name + ' · ' + formatItalian(-move.amount, 2) + ' €');
+    if (tick % 2 === 1) {
+      swap(chatText, '<strong>Assistente Genesys Banca</strong>' + PHONE_MESSAGES[((tick + 1) / 2) % PHONE_MESSAGES.length]);
+    }
+    tick++;
+  }
+  setTimeout(function () { step(); setInterval(step, 6000); }, 4000);
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+  if (MOTION) splitHeroTitle();
+  setUpReveal();
+  animatePhone();
 });

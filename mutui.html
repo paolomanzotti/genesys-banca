@@ -19,8 +19,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=18">
-  <script src="app.js?v=8"></script>
+  <link rel="stylesheet" href="styles.css?v=19">
+  <script src="app.js?v=9"></script>
 </head>
 <body>
   <header class="topbar">
@@ -296,13 +296,13 @@
     function renderResult(input, result, count) {
       document.querySelector('[data-result-empty]').hidden = true;
       document.querySelector('[data-result]').hidden = false;
-      document.querySelector('[data-res="rata"]').textContent = euroCents.format(result.rata);
+      tweenNumber(document.querySelector('[data-res="rata"]'), result.rata, euroCents.format);
       document.querySelector('[data-res="importo"]').textContent = euro.format(input.importo);
       document.querySelector('[data-res="durata"]').textContent = input.durata + ' anni';
       document.querySelector('[data-res="tasso"]').textContent =
         RATE_LABELS[input.tasso] + ' · TAN ' + percent.format(result.tan) + '%' + (input.green ? ' (green)' : '');
       document.querySelector('[data-res="ltv"]').textContent = percent.format(result.ltv) + '%';
-      document.querySelector('[data-res="interessi"]').textContent = euro.format(result.interessi);
+      tweenNumber(document.querySelector('[data-res="interessi"]'), result.interessi, euro.format);
       var rapportoRow = document.querySelector('[data-res-row="rapporto"]');
       rapportoRow.hidden = result.rapporto === null;
       if (result.rapporto !== null) {
