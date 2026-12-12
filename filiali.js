@@ -37,6 +37,7 @@ var state = {
   token: null,
   weekStart: null,
   branch: 'Tutte',
+  showCancelled: false,
   items: [],
   versions: {},
   selected: null,
@@ -241,7 +242,7 @@ async function refresh(quiet) {
     sync.classList.remove('is-error');
     var now = romeParts(new Date());
     document.querySelector('[data-sync-label]').textContent =
-      'Aggiornato alle ' + now.hour + ':' + String(now.minute).padStart(2, '0') + ' · ' + items.length + ' appuntamenti';
+      'Aggiornato alle ' + now.hour + ':' + String(now.minute).padStart(2, '0') + ' · ' + items.filter(function (i) { return i.status !== STATUS_CANCELLED; }).length + ' appuntamenti attivi';
   } catch (error) {
     if (error.message === '401') return;
     sync.classList.add('is-error');
@@ -308,6 +309,7 @@ function render(changed) {
   var byCell = {};
   state.items.forEach(function (item) {
     if (state.branch !== 'Tutte' && branchShort(item) !== state.branch) return;
+    if (item.status === STATUS_CANCELLED && !state.showCancelled) return;
     var p = romeParts(item.when);
     var hour = Math.min(Math.max(p.hour, GRID_HOURS[0]), GRID_HOURS[GRID_HOURS.length - 1]);
     var key = dayKey(p.year, p.month, p.day) + '|' + hour;
@@ -589,6 +591,10 @@ document.addEventListener('DOMContentLoaded', async function () {
       state.weekStart = step === 0 ? defaultWeek() : addDays(state.weekStart, step * 7);
       render({});
     });
+  });
+  document.querySelector('[data-show-cancelled]').addEventListener('change', function (event) {
+    state.showCancelled = event.target.checked;
+    render({});
   });
   var modal = document.querySelector('[data-detail]');
   modal.querySelector('[data-close]').addEventListener('click', closeDetail);
