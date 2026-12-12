@@ -52,6 +52,13 @@ Genesys('subscribe', 'Database.ready', function () {
   pushAttributes();
 });
 
+// Messenger keeps routing every later chat of the session to the accepted offer's flow, which reads
+// Chat_Origine to choose between the expert consent and the virtual assistant.
+Genesys('subscribe', 'MessagingService.conversationDisconnected', function () {
+  setChatAttributes({ Chat_Origine: null });
+});
+Genesys('subscribe', 'MessagingService.conversationReset', pushAttributes);
+
 function recordJourneyEvent(eventName, attributes) {
   Genesys('command', 'Journey.record', { eventName: eventName, customAttributes: attributes });
 }
@@ -61,6 +68,7 @@ function recordMortgageAbandon() {
   var simulations = JSON.parse(sessionStorage.getItem(SIMULATIONS_KEY) || '[]');
   if (!document.querySelector('[data-home]') || !simulations.length || sessionStorage.getItem(ABANDON_KEY)) return;
   sessionStorage.setItem(ABANDON_KEY, '1');
+  setChatAttributes({ Chat_Origine: 'proattiva' });
   recordJourneyEvent('mutuo_abbandono', { numero_simulazioni: simulations.length });
 }
 
