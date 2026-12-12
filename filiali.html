@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Area filiali | Genesys Banca</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="app/icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=19">
+  <link rel="stylesheet" href="filiali.css?v=1">
+  <script src="filiali.js?v=1" defer></script>
+</head>
+<body class="branch-app">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">Genesys <strong>Banca</strong></span>
+      </a>
+      <span class="branch-badge">Area filiali</span>
+      <div class="account" data-signed-in hidden>
+        <span class="greeting"><strong data-user-name></strong></span>
+        <button class="link link-plain" data-sign-out>Esci</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container branch-main">
+    <section class="branch-gate" data-gate>
+      <div class="branch-gate-card">
+        <p class="eyebrow">Area filiali</p>
+        <h1>Agenda appuntamenti</h1>
+        <p class="modal-text">Gli appuntamenti fissati dai clienti con l'assistente virtuale, in chat o al telefono. Da qui li puoi vedere, spostare e annullare.</p>
+        <button class="btn btn-primary" data-sign-in>Accedi con Genesys Cloud</button>
+        <p class="branch-error" data-gate-error hidden></p>
+      </div>
+    </section>
+
+    <section class="branch-agenda" data-agenda hidden>
+      <div class="agenda-head">
+        <div>
+          <p class="eyebrow">Agenda appuntamenti</p>
+          <h1 data-week-label></h1>
+        </div>
+        <div class="agenda-nav">
+          <button class="btn btn-ghost btn-small" data-week="-1" aria-label="Settimana precedente">‹</button>
+          <button class="btn btn-ghost btn-small" data-week="0">Oggi</button>
+          <button class="btn btn-ghost btn-small" data-week="1" aria-label="Settimana successiva">›</button>
+        </div>
+      </div>
+
+      <div class="agenda-tools">
+        <div class="chips" data-branch-filter role="group" aria-label="Filiale"></div>
+        <p class="agenda-sync"><span class="sync-dot" aria-hidden="true"></span><span data-sync-label>Caricamento…</span></p>
+      </div>
+
+      <div class="legend">
+        <span class="legend-item status-booked">Prenotato</span>
+        <span class="legend-item status-moved">Spostato</span>
+        <span class="legend-item status-noshow">Cliente non presentato</span>
+        <span class="legend-item status-done">Concluso</span>
+        <span class="legend-item status-cancelled">Annullato</span>
+      </div>
+
+      <div class="agenda-scroll">
+        <div class="agenda-grid" data-grid></div>
+      </div>
+      <p class="agenda-hint">Trascina un appuntamento su un altro orario per spostarlo, oppure aprilo per vedere la pratica. Il cliente riceve email e notifica push a ogni modifica.</p>
+    </section>
+  </main>
+
+  <div class="modal" data-detail hidden>
+    <div class="modal-card detail-card" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+      <button class="modal-close" data-close aria-label="Chiudi">×</button>
+      <p class="eyebrow" data-detail-status></p>
+      <h2 id="detail-title" data-detail-title></h2>
+      <p class="detail-when" data-detail-when></p>
+      <dl class="detail-list" data-detail-list></dl>
+
+      <div class="detail-move" data-move-form hidden>
+        <p class="detail-section">Nuovo appuntamento</p>
+        <div class="detail-move-fields">
+          <label>Giorno<select data-move-day></select></label>
+          <label>Ora<select data-move-hour></select></label>
+        </div>
+      </div>
+
+      <p class="branch-error" data-detail-error hidden></p>
+      <div class="detail-actions" data-detail-actions>
+        <button class="btn btn-primary" data-action-move>Sposta</button>
+        <button class="btn btn-ghost btn-danger" data-action-cancel>Annulla appuntamento</button>
+      </div>
+      <div class="detail-actions" data-confirm-actions hidden>
+        <button class="btn btn-primary" data-confirm-yes></button>
+        <button class="btn btn-ghost" data-confirm-no>Indietro</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" data-toast hidden></div>
+</body>
+</html>
