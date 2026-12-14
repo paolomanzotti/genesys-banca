@@ -89,6 +89,58 @@ function openChat() {
   Genesys('command', 'Messenger.open', {});
 }
 
+var TEASER_KEY = 'genesys-banca-teaser';
+var LAUNCHER_ICON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+  'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/>' +
+  '<path d="M19 15l.8 1.9 1.9.8-1.9.8L19 20.4l-.8-1.9-1.9-.8 1.9-.8z"/></svg>';
+
+// The Messenger's own launcher is hidden (visibility OnDemand in the Genesys configuration): this one opens it.
+function setUpChatLauncher() {
+  var launcher = document.createElement('div');
+  launcher.className = 'chat-launcher';
+  launcher.innerHTML =
+    '<div class="chat-teaser" hidden>' +
+      '<button class="chat-teaser-close" type="button" aria-label="Chiudi">×</button>' +
+      '<strong>Assistente Genesys Banca</strong><span data-teaser-text></span>' +
+    '</div>' +
+    '<button class="chat-launcher-btn" type="button" aria-label="Apri la chat con Genesys Banca">' +
+      '<span class="chat-avatar">' + LAUNCHER_ICON + '</span>' +
+      '<span class="chat-launcher-text">Parla con noi<small>Risposta immediata, 24 ore su 24</small></span>' +
+    '</button>';
+  document.body.appendChild(launcher);
+  var teaser = launcher.querySelector('.chat-teaser');
+
+  function hideTeaser() {
+    teaser.hidden = true;
+    sessionStorage.setItem(TEASER_KEY, '1');
+  }
+  function open() {
+    hideTeaser();
+    openChat();
+  }
+  launcher.querySelector('.chat-launcher-btn').addEventListener('click', open);
+  teaser.addEventListener('click', open);
+  launcher.querySelector('.chat-teaser-close').addEventListener('click', function (event) {
+    event.stopPropagation();
+    hideTeaser();
+  });
+
+  Genesys('subscribe', 'Messenger.opened', function () {
+    launcher.hidden = true;
+    hideTeaser();
+  });
+  Genesys('subscribe', 'Messenger.closed', function () { launcher.hidden = false; });
+
+  // Never on top of the Predictive Engagement offer, which follows the mortgage simulations.
+  setTimeout(function () {
+    if (launcher.hidden || sessionStorage.getItem(TEASER_KEY) || sessionStorage.getItem(SIMULATIONS_KEY)) return;
+    var customer = JSON.parse(localStorage.getItem(CUSTOMER_KEY) || 'null');
+    launcher.querySelector('[data-teaser-text]').textContent =
+      'Ciao' + (customer ? ' ' + customer.firstName : '') + ' 👋 Posso aiutarti con mutui, conti o appuntamenti?';
+    teaser.hidden = false;
+  }, 2500);
+}
+
 function renderAccount(customer) {
   document.querySelectorAll('[data-logged-out]').forEach(function (el) { el.hidden = !!customer; });
   document.querySelectorAll('[data-logged-in]').forEach(function (el) { el.hidden = !customer; });
@@ -139,6 +191,7 @@ document.addEventListener('DOMContentLoaded', function () {
   document.querySelectorAll('[data-open-chat]').forEach(function (button) {
     button.addEventListener('click', openChat);
   });
+  if (!document.body.classList.contains('pwa')) setUpChatLauncher();
 });
 
 /* Motion */
