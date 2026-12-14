@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="app.css?v=1">
+  <link rel="stylesheet" href="app.css?v=2">
   <script src="../app.js?v=5"></script>
 </head>
 <body class="pwa">
@@ -103,7 +103,10 @@
         <p class="pwa-error" data-push-error hidden></p>
       </div>
       <div class="pwa-panel">
-        <h2>I tuoi avvisi</h2>
+        <div class="pwa-inbox-head">
+          <h2>I tuoi avvisi</h2>
+          <button class="link link-plain" data-inbox-clear hidden>Cancella tutti</button>
+        </div>
         <ul class="pwa-inbox" data-inbox></ul>
         <p class="muted" data-inbox-empty>Nessun avviso per ora.</p>
       </div>
@@ -287,23 +290,59 @@
         .catch(localInbox);
     }
 
-    function renderInbox() {
-      loadInbox()
-        .then(function (inbox) {
-          var list = document.querySelector('[data-inbox]');
-          list.innerHTML = '';
-          inbox.forEach(function (message, index) {
-            var item = el('li', index === 0 ? 'pwa-inbox-new' : '');
-            item.append(el('strong', '', message.title), el('span', '', message.body),
-              el('small', '', message.sentAt ? dateTime.format(new Date(message.sentAt)) : ''));
-            list.append(item);
-          });
-          document.querySelector('[data-inbox-empty]').hidden = inbox.length > 0;
-          document.querySelector('[data-bell]').classList.toggle('app-bell-on', inbox.length > 0);
-          var count = document.querySelector('[data-inbox-count]');
-          count.textContent = inbox.length;
-          count.hidden = inbox.length === 0;
+    function showInbox(inbox) {
+      var list = document.querySelector('[data-inbox]');
+      list.innerHTML = '';
+      inbox.forEach(function (message, index) {
+        var item = el('li', index === 0 ? 'pwa-inbox-new' : '');
+        item.append(el('strong', '', message.title), el('span', '', message.body),
+          el('small', '', message.sentAt ? dateTime.format(new Date(message.sentAt)) : ''));
+        var remove = el('button', 'pwa-inbox-delete', '×');
+        remove.setAttribute('aria-label', 'Cancella avviso');
+        remove.addEventListener('click', function () {
+          item.classList.add('pwa-inbox-leaving');
+          deleteInbox(message);
         });
+        item.append(remove);
+        list.append(item);
+      });
+      document.querySelector('[data-inbox-empty]').hidden = inbox.length > 0;
+      document.querySelector('[data-inbox-clear]').hidden = inbox.length === 0;
+      document.querySelector('[data-bell]').classList.toggle('app-bell-on', inbox.length > 0);
+      var count = document.querySelector('[data-inbox-count]');
+      count.textContent = inbox.length;
+      count.hidden = inbox.length === 0;
+    }
+
+    function renderInbox() {
+      loadInbox().then(showInbox);
+    }
+
+    // Also clears the service worker copy and the banners still in the notification center.
+    function deleteInbox(message) {
+      var matches = function (m) { return !message || m.sentAt === message.sentAt; };
+      var cleanup = [];
+      if ('caches' in window) {
+        cleanup.push(localInbox().then(function (inbox) {
+          return caches.open('genesys-banca-inbox').then(function (cache) {
+            return cache.put('inbox.json', new Response(JSON.stringify(inbox.filter(function (m) { return !matches(m); })),
+              { headers: { 'Content-Type': 'application/json' } }));
+          });
+        }));
+      }
+      if (registrationPromise) {
+        cleanup.push(registrationPromise.then(function (registration) {
+          return registration.getNotifications().then(function (shown) {
+            shown.forEach(function (n) {
+              if (!message || (n.title === message.title && n.body === message.body)) n.close();
+            });
+          });
+        }));
+      }
+      return Promise.all(cleanup.map(function (p) { return p.catch(function () {}); }))
+        .then(function () { return post('/inbox/delete', { customerId: DEMO_CUSTOMER.id, sentAt: message ? message.sentAt : undefined }); })
+        .then(function (data) { showInbox(data.messages); })
+        .catch(function (error) { showError('Cancellazione non riuscita: ' + error.message); renderInbox(); });
     }
 
     document.querySelector('[data-login-form]').addEventListener('submit', function (event) {
@@ -318,6 +357,7 @@
     document.querySelectorAll('[data-go-tab]').forEach(function (b) {
       b.addEventListener('click', function () { showTab(b.getAttribute('data-go-tab')); });
     });
+    document.querySelector('[data-inbox-clear]').addEventListener('click', function () { deleteInbox(null); });
     document.querySelector('[data-enable-push]').addEventListener('click', enablePush);
     document.querySelector('[data-test-push]').addEventListener('click', function () {
       showError('');

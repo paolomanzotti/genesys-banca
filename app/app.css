@@ -185,7 +185,11 @@ p { margin: 0 0 16px; }
 .pwa-ok { color: #0e9f83 !important; font-weight: 700; }
 .pwa-error { color: var(--orange-dark) !important; font-size: 0.85rem !important; margin: 10px 0 0; }
 .pwa-inbox { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
-.pwa-inbox li { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 14px; background: var(--cream); border-left: 4px solid var(--sand); }
+.pwa-inbox li { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 12px 40px 12px 14px; border-radius: 14px; background: var(--cream); border-left: 4px solid var(--sand); transition: opacity 0.2s, transform 0.2s; }
+.pwa-inbox li.pwa-inbox-leaving { opacity: 0; transform: translateX(24px); }
+.pwa-inbox-delete { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--slate); font-size: 1.3rem; line-height: 1; cursor: pointer; }
+.pwa-inbox-delete:hover, .pwa-inbox-delete:focus-visible { background: rgba(0, 0, 0, 0.06); }
+.pwa-inbox-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .pwa-inbox li.pwa-inbox-new { border-left-color: var(--orange); }
 .pwa-inbox span { font-size: 0.95rem; }
 .pwa-inbox small { color: var(--slate); font-size: 0.75rem; }
